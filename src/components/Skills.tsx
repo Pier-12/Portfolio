@@ -1,67 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion, type Variants } from "motion/react";
-
-type Star = { label: string; x: number; y: number };
-
-type Constellation = {
-  name: string;
-  tag: string;
-  stars: Star[];
-  links: [number, number][];
-};
-
-const constellations: Constellation[] = [
-  {
-    name: "Front-end",
-    tag: "// interfaces",
-    stars: [
-      { label: "HTML", x: 40, y: 150 },
-      { label: "CSS", x: 100, y: 70 },
-      { label: "JavaScript", x: 175, y: 120 },
-      { label: "TypeScript", x: 245, y: 50 },
-      { label: "Tailwind", x: 235, y: 185 },
-    ],
-    links: [
-      [0, 1],
-      [1, 2],
-      [2, 3],
-      [2, 4],
-    ],
-  },
-  {
-    name: "Frameworks",
-    tag: "// architecture",
-    stars: [
-      { label: "Next.js", x: 45, y: 60 },
-      { label: "Nuxt.js", x: 130, y: 150 },
-      { label: "Symfony", x: 215, y: 70 },
-      { label: "Twig", x: 270, y: 175 },
-    ],
-    links: [
-      [0, 1],
-      [1, 2],
-      [2, 3],
-    ],
-  },
-  {
-    name: "Back-end & outils",
-    tag: "// serveur & données",
-    stars: [
-      { label: "PHP", x: 45, y: 150 },
-      { label: "Node.js", x: 105, y: 55 },
-      { label: "MySQL", x: 190, y: 120 },
-      { label: "Laragon", x: 265, y: 50 },
-      { label: "WordPress", x: 235, y: 190 },
-    ],
-    links: [
-      [0, 1],
-      [0, 2],
-      [2, 3],
-      [2, 4],
-    ],
-  },
-];
+import { skillGroups, type SkillGroup } from "@/data/skills";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -90,10 +30,10 @@ export default function Skills() {
         </motion.div>
 
         <div className="mt-16 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {constellations.map((constellation, index) => (
+          {skillGroups.map((group, index) => (
             <ConstellationCard
-              key={constellation.name}
-              constellation={constellation}
+              key={group.name}
+              group={group}
               index={index}
               reduceMotion={reduceMotion}
             />
@@ -105,15 +45,15 @@ export default function Skills() {
 }
 
 function ConstellationCard({
-  constellation,
+  group,
   index,
   reduceMotion,
 }: {
-  constellation: Constellation;
+  group: SkillGroup;
   index: number;
   reduceMotion: boolean;
 }) {
-  const { name, tag, stars, links } = constellation;
+  const { name, tag, stars, links } = group;
 
   // Les étoiles apparaissent une par une
   const starVariants: Variants = {
@@ -165,7 +105,7 @@ function ConstellationCard({
             y1={stars[from].y}
             x2={stars[to].x}
             y2={stars[to].y}
-            stroke="rgba(191, 219, 254, 0.5)"
+            className="stroke-blue-200/50"
             strokeWidth={1}
             variants={lineVariants}
             custom={i}
@@ -178,10 +118,10 @@ function ConstellationCard({
               cx={star.x}
               cy={star.y}
               r={9}
-              fill="#facc15"
+              className="fill-accent"
               opacity={0.15}
             />
-            <circle cx={star.x} cy={star.y} r={3} fill="#ffffff" />
+            <circle cx={star.x} cy={star.y} r={3} className="fill-white" />
             <text
               x={star.x + 10}
               y={star.y - 9}

@@ -5,6 +5,12 @@ export type MissionLog = {
   detail: string;
 };
 
+export type MissionChallenge = {
+  title: string;
+  problem: string;
+  solution: string;
+};
+
 export type Mission = {
   slug: string;
   number: string;
@@ -17,6 +23,11 @@ export type Mission = {
   logTitle: string;
   logs: MissionLog[];
   links: { label: string; href: string }[];
+  caseStudy: {
+    context: string;
+    challenges: MissionChallenge[];
+    learnings: string[];
+  };
 };
 
 export const missions: Mission[] = [
@@ -72,6 +83,38 @@ export const missions: Mission[] = [
         href: "https://github.com/Pier-12/symfony_Midori_Pierre",
       },
     ],
+    caseStudy: {
+      context:
+        "Projet de formation : développer en binôme une application complète de réservation d'événements avec Symfony, de la modélisation de la base de données jusqu'aux espaces d'administration. Toute la gestion des données devait se faire en local, sans service externe.",
+      challenges: [
+        {
+          title: "Contrôler qui a accès à quoi",
+          problem:
+            "Visiteurs, utilisateurs, administrateurs et super-administrateur n'ont pas les mêmes droits. Il fallait empêcher l'accès aux pages d'administration sans multiplier les vérifications dans chaque contrôleur.",
+          solution:
+            "Mise en place d'une hiérarchie des rôles et de règles access_control dans la configuration de sécurité de Symfony : les droits sont centralisés à un seul endroit.",
+        },
+        {
+          title: "Gérer les affiches sans fichiers orphelins",
+          problem:
+            "Les affiches envoyées par les administrateurs pouvaient avoir des noms en double, être trop lourdes ou dans un mauvais format, et restaient sur le serveur après la suppression d'un événement.",
+          solution:
+            "Nom de fichier unique, dossier d'upload défini dans services.yaml, contraintes de poids et de type, et suppression automatique du fichier grâce à un callback Doctrine lors de la suppression de l'événement.",
+        },
+        {
+          title: "Donner une vue d'ensemble au super-admin",
+          problem:
+            "Le super-administrateur devait voir rapidement les événements complets, les réservations de chaque événement et les inscrits du jour.",
+          solution:
+            "Écriture d'une requête personnalisée dans un repository Doctrine pour récupérer ces données directement depuis la base, plutôt que de les filtrer après coup.",
+        },
+      ],
+      learnings: [
+        "Structurer une application Symfony de bout en bout, des entités à l'administration",
+        "Travailler à deux avec un workflow Git organisé en branches par fonctionnalité",
+        "Sécuriser une application selon les rôles des utilisateurs",
+      ],
+    },
   },
   {
     slug: "pas-a-pas-l-enfant",
@@ -107,6 +150,12 @@ export const missions: Mission[] = [
       },
     ],
     links: [],
+    caseStudy: {
+      context:
+        "Projet réalisé en groupe de trois pour une association : refondre son site WordPress à partir de ses maquettes et de sa charte graphique, en s'adressant à plusieurs publics très différents.",
+      challenges: [],
+      learnings: [],
+    },
   },
   {
     slug: "mission-control",
@@ -133,14 +182,53 @@ export const missions: Mission[] = [
         detail: "Cartes projet empilées pilotées par le scroll",
       },
       {
-        code: "MissionNav.tsx",
-        detail: "Navigation de progression avec IntersectionObserver",
+        code: "CommandPalette.tsx",
+        detail:
+          "Palette de commandes Ctrl+K avec recherche et navigation clavier",
       },
       {
-        code: "prefers-reduced-motion",
-        detail: "Toutes les animations se coupent si l'utilisateur le demande",
+        code: "Terminal.tsx",
+        detail:
+          "Terminal caché avec historique, autocomplétion et commandes secrètes",
+      },
+      {
+        code: "api/contact",
+        detail:
+          "Route API qui valide le formulaire et envoie l'email via Resend",
       },
     ],
     links: [],
+    caseStudy: {
+      context:
+        "Projet personnel pour ma recherche de stage : créer un portfolio qui montre mes compétences par sa conception même, plutôt qu'une simple liste de projets.",
+      challenges: [
+        {
+          title: "Animer sans donner mal à la tête",
+          problem:
+            "Les animations au scroll rendent un site vivant, mais trop de mouvement fatigue et peut gêner certaines personnes.",
+          solution:
+            "Uniquement des déplacements courts, des fondus et des tracés de lignes, sans rotation ni zoom. Toutes les animations se coupent quand le réglage système « réduire les animations » est activé.",
+        },
+        {
+          title: "Se démarquer des autres portfolios",
+          problem:
+            "Beaucoup de portfolios de développeurs se ressemblent : même mise en page, mêmes effets.",
+          solution:
+            "Un concept fort, « Mission Control », qui guide toute l'interface : constellations de compétences, missions, trajectoire, terminal et palette de commandes.",
+        },
+        {
+          title: "Un formulaire de contact fiable et sécurisé",
+          problem:
+            "Recevoir les messages par email sans exposer de clé secrète dans le navigateur et sans être envahi par le spam.",
+          solution:
+            "Une route API Next.js qui valide les données côté serveur et envoie l'email via Resend, avec la clé stockée en variable d'environnement et un champ piège contre les robots.",
+        },
+      ],
+      learnings: [
+        "Créer des animations pilotées par le scroll avec Motion",
+        "Penser l'accessibilité dès la conception : clavier, lecteurs d'écran, animations réduites",
+        "Déployer en continu avec GitHub et Vercel",
+      ],
+    },
   },
 ];

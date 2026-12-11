@@ -8,7 +8,12 @@ export function registerLenis(instance: Lenis | null) {
 
 export function scrollToSection(id: string) {
   const element = document.getElementById(id);
-  if (!element) return;
+
+  // Section absente de cette page : retour à l'accueil sur la bonne section
+  if (!element) {
+    window.location.assign(`/#${id}`);
+    return;
+  }
 
   if (lenisInstance) {
     lenisInstance.scrollTo(element, { duration: 1.2 });
@@ -22,6 +27,11 @@ export function scrollToSection(id: string) {
     behavior: reduceMotion ? "auto" : "smooth",
     block: "start",
   });
+}
+
+export function resetScroll() {
+  if (lenisInstance) lenisInstance.scrollTo(0, { immediate: true });
+  else window.scrollTo(0, 0);
 }
 
 export function setScrollLocked(locked: boolean) {

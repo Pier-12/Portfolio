@@ -1,13 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 
 export default function OrbitLogo() {
   const reduceMotion = useReducedMotion();
 
   return (
-    <a
-      href="#accueil"
+    <Link
+      href="/#accueil"
       aria-label="Pierre Peschard, retour à l'accueil"
       className="relative flex h-14 w-14 items-center justify-center"
     >
@@ -24,6 +25,6 @@ export default function OrbitLogo() {
       </motion.span>
 
       <span className="font-mono text-sm font-bold tracking-tight">PP</span>
-    </a>
+    </Link>
   );
 }

@@ -3,6 +3,13 @@ import { Space_Grotesk, JetBrains_Mono } from "next/font/google";
 import "lenis/dist/lenis.css";
 import "./globals.css";
 import SmoothScroll from "@/components/SmoothScroll";
+import Background from "@/components/Background";
+import OrbitLogo from "@/components/OrbitLogo";
+import MissionHud from "@/components/MissionHud";
+import ThemeToggle from "@/components/ThemeToggle";
+import PaletteTrigger from "@/components/PaletteTrigger";
+import CommandPalette from "@/components/CommandPalette";
+import Terminal from "@/components/Terminal";
 
 const display = Space_Grotesk({
   subsets: ["latin"],
@@ -20,15 +27,50 @@ export const metadata: Metadata = {
     "Portfolio de Pierre Peschard, développeur web full-stack. Applications rapides, accessibles et soignées, de Symfony à React.",
 };
 
+// Applique le thème mémorisé avant l'affichage, pour éviter un flash
+const themeScript = `
+try {
+  var saved = localStorage.getItem("theme");
+  document.documentElement.dataset.theme = saved === "light" ? "light" : "dark";
+} catch (e) {
+  document.documentElement.dataset.theme = "dark";
+}
+`;
+
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <html lang="fr" className={`${display.variable} ${mono.variable}`}>
+    <html
+      lang="fr"
+      className={`${display.variable} ${mono.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="bg-night font-display text-white antialiased">
-        <SmoothScroll>{children}</SmoothScroll>
+        <SmoothScroll>
+          <Background />
+
+          <div className="relative z-10">
+            <header className="absolute inset-x-0 top-0 z-40 flex items-center justify-between gap-3 px-6 py-6 sm:px-12">
+              <OrbitLogo />
+              <div className="flex items-center gap-3">
+                <MissionHud />
+                <ThemeToggle />
+                <PaletteTrigger />
+              </div>
+            </header>
+
+            {children}
+          </div>
+
+          <CommandPalette />
+          <Terminal />
+        </SmoothScroll>
       </body>
     </html>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useSyncExternalStore } from "react";
 import {
   motion,
@@ -166,21 +167,25 @@ function MissionCard({
             ))}
           </ul>
 
-          {mission.links.length > 0 && (
-            <div className="mt-8 flex flex-wrap gap-4 lg:mt-auto lg:pt-8">
-              {mission.links.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-black transition-transform hover:-translate-y-0.5"
-                >
-                  {link.label} ↗
-                </a>
-              ))}
-            </div>
-          )}
+          <div className="mt-8 flex flex-wrap gap-4 lg:mt-auto lg:pt-8">
+            <Link
+              href={`/projets/${mission.slug}`}
+              className="rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-black transition-transform hover:-translate-y-0.5"
+            >
+              Lire l&apos;étude de cas →
+            </Link>
+            {mission.links.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-full border border-white/20 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-white/10"
+              >
+                {link.label} ↗
+              </a>
+            ))}
+          </div>
         </div>
 
         {/* Colonne droite : journal de bord */}

@@ -1,23 +1,69 @@
 @import "tailwindcss";
 
-@theme inline {
+/* Couleurs : non "inline" pour pouvoir être redéfinies par le thème clair */
+@theme {
   --color-night: #06060c;
   --color-accent: #facc15;
+
   --color-nebula-violet: #3b1d6e;
   --color-nebula-blue: #0b1f8a;
+  --color-nebula-cyan: #0e4f63;
+  --color-nebula-magenta: #5b1450;
+  --color-nebula-ember: #5a3a08;
+}
 
+/* Polices */
+@theme inline {
   --font-display: var(--font-display-family), system-ui, sans-serif;
   --font-mono: var(--font-mono-family), ui-monospace, monospace;
 }
 
+:root {
+  color-scheme: dark;
+  --star-color: #ffffff;
+  --star-intensity: 1;
+}
+
+/*
+  Thème clair : on redéfinit les variables de couleur de Tailwind.
+  "white" devient l'encre foncée, "black" le blanc des panneaux,
+  et les couleurs d'état sont assombries pour rester lisibles.
+*/
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --color-night: #eef2f9;
+  --color-white: #0b1020;
+  --color-black: #ffffff;
+  --color-accent: #b45309;
+
+  --color-nebula-violet: #c4b5fd;
+  --color-nebula-blue: #93c5fd;
+  --color-nebula-cyan: #a5f3fc;
+  --color-nebula-magenta: #f5d0fe;
+  --color-nebula-ember: #fde68a;
+
+  --color-blue-200: #1d4ed8;
+  --color-blue-300: #3b82f6;
+  --color-blue-400: #2563eb;
+  --color-cyan-400: #0891b2;
+  --color-green-400: #15803d;
+  --color-amber-200: #92400e;
+  --color-amber-300: #b45309;
+  --color-amber-400: #d97706;
+  --color-red-300: #b91c1c;
+
+  --star-color: #1e293b;
+  --star-intensity: 0.35;
+}
+
 html {
   background: var(--color-night);
-  color-scheme: dark;
 }
 
 ::selection {
   background: var(--color-accent);
-  color: #000;
+  color: var(--color-black);
 }
 
 .text-gradient {
@@ -25,4 +71,22 @@ html {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+:root[data-theme="light"] .text-gradient {
+  background-image: linear-gradient(180deg, #0b1020 20%, #1d4ed8 100%);
+}
+
+/* Panneaux à fond sombre fixe : version claire */
+:root[data-theme="light"] .bg-\[\#0a0a14\]\/95,
+:root[data-theme="light"] .bg-\[\#0a0a14\]\/90,
+:root[data-theme="light"] .bg-\[\#05050b\]\/95 {
+  background-color: rgb(255 255 255 / 0.92);
+}
+
+/* Changement de thème : on remplace le fondu par défaut par notre révélation en cercle */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }

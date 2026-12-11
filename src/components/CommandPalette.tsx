@@ -4,12 +4,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { missions } from "@/data/missions";
 import { scrollToSection, setScrollLocked } from "@/lib/scroll";
-import { OPEN_PALETTE_EVENT } from "@/lib/events";
+import { OPEN_PALETTE_EVENT, openTerminal } from "@/lib/events";
 
 const EMAIL = "pierre.peschard1@gmail.com";
 const GITHUB_URL = "https://github.com/Pier-12";
 
-type CommandGroup = "Navigation" | "Projets" | "Contact";
+type CommandGroup = "Navigation" | "Projets" | "Contact" | "Outils";
 
 type Command = {
   id: string;
@@ -143,7 +143,19 @@ export default function CommandPalette() {
       },
     ];
 
-    return [...navigation, ...projects, ...contact];
+    const tools: Command[] = [
+      {
+        id: "terminal",
+        group: "Outils",
+        label: "Ouvrir le terminal",
+        icon: ">_",
+        hint: "²",
+        keywords: "console shell commandes cli",
+        run: () => openTerminal(),
+      },
+    ];
+
+    return [...navigation, ...projects, ...contact, ...tools];
   }, []);
 
   // Filtrage : tous les mots tapés doivent être trouvés
@@ -330,7 +342,7 @@ export default function CommandPalette() {
                       }`}
                     >
                       <span
-                        className={`w-4 text-center font-mono ${
+                        className={`w-5 text-center font-mono text-xs ${
                           isActive ? "text-accent" : "text-white/30"
                         }`}
                         aria-hidden

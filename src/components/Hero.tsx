@@ -8,6 +8,7 @@ import {
   useTransform,
   type Variants,
 } from "motion/react";
+import { RELAUNCH_EVENT } from "@/lib/events";
 
 const telemetry = [
   { label: "Stack", value: "Next.js · Symfony · TS" },
@@ -25,7 +26,18 @@ export default function Hero() {
   const reduceMotion = useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
   const [count, setCount] = useState(3);
+  const [runId, setRunId] = useState(0);
   const launched = count === 0;
+
+  // Commande cachée « launch » : relance le compte à rebours
+  useEffect(() => {
+    const onRelaunch = () => {
+      setCount(3);
+      setRunId((id) => id + 1);
+    };
+    window.addEventListener(RELAUNCH_EVENT, onRelaunch);
+    return () => window.removeEventListener(RELAUNCH_EVENT, onRelaunch);
+  }, []);
 
   // Compte à rebours T-3 → décollage
   useEffect(() => {
@@ -37,7 +49,7 @@ export default function Hero() {
       setTimeout(() => setCount(3 - step), step * 450),
     );
     return () => ids.forEach(clearTimeout);
-  }, [reduceMotion]);
+  }, [reduceMotion, runId]);
 
   // L'accueil remonte et s'efface doucement au scroll
   const { scrollYProgress } = useScroll({
@@ -150,6 +162,7 @@ export default function Hero() {
 
       <p className="absolute bottom-8 left-6 hidden font-mono text-xs text-white/40 sm:left-12 lg:block">
         Faire défiler pour suivre la mission ↓
+        <span className="ml-4 text-white/25">touche ² : terminal</span>
       </p>
     </section>
   );
