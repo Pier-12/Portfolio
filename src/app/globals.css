@@ -1,15 +1,9 @@
 @import "tailwindcss";
 
-/* Couleurs : non "inline" pour pouvoir être redéfinies par le thème clair */
+/* Couleurs utilisées dans les classes Tailwind (bg-night, text-accent…) */
 @theme {
   --color-night: #06060c;
   --color-accent: #facc15;
-
-  --color-nebula-violet: #3b1d6e;
-  --color-nebula-blue: #0b1f8a;
-  --color-nebula-cyan: #0e4f63;
-  --color-nebula-magenta: #5b1450;
-  --color-nebula-ember: #5a3a08;
 }
 
 /* Polices */
@@ -18,8 +12,19 @@
   --font-mono: var(--font-mono-family), ui-monospace, monospace;
 }
 
+/*
+  Couleurs des halos : déclarées hors de @theme, car elles ne sont utilisées
+  qu'en style inline. Dans @theme, Tailwind les retirerait du CSS final.
+*/
 :root {
   color-scheme: dark;
+
+  --color-nebula-violet: #3b1d6e;
+  --color-nebula-blue: #0b1f8a;
+  --color-nebula-cyan: #0e4f63;
+  --color-nebula-magenta: #5b1450;
+  --color-nebula-ember: #5a3a08;
+
   --star-color: #ffffff;
   --star-intensity: 1;
 }
