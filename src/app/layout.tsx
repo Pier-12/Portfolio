@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Space_Grotesk, JetBrains_Mono } from "next/font/google";
 import "lenis/dist/lenis.css";
 import "./globals.css";
@@ -60,6 +61,12 @@ export default function RootLayout({
               <OrbitLogo />
               <div className="flex items-center gap-3">
                 <MissionHud />
+                <Link
+                  href="/cv"
+                  className="hidden h-[34px] items-center rounded-xl border border-white/10 bg-black/40 px-3 font-mono text-[11px] uppercase tracking-wider text-white/70 backdrop-blur-md transition-colors hover:border-accent/60 hover:text-white sm:flex"
+                >
+                  CV
+                </Link>
                 <ThemeToggle />
                 <PaletteTrigger />
               </div>

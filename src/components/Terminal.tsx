@@ -8,6 +8,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from "react";
+import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { missions } from "@/data/missions";
 import { trajectory } from "@/data/trajectory";
@@ -47,7 +48,7 @@ const VISIBLE_COMMANDS = [
     description: "affiche ma trajectoire",
   },
   { name: "contact", usage: "contact", description: "mes coordonnées" },
-  { name: "cv", usage: "cv", description: "mon CV" },
+  { name: "cv", usage: "cv", description: "ouvre mon CV (PDF)" },
   {
     name: "goto",
     usage: "goto <section>",
@@ -104,7 +105,7 @@ const WELCOME = (
   </div>
 );
 
-function runCommand(raw: string): Result {
+function runCommand(raw: string, navigate: (path: string) => void): Result {
   const input = raw.trim();
   if (!input) return {};
 
@@ -188,7 +189,8 @@ function runCommand(raw: string): Result {
           <div>
             <p className="text-white">Pierre Peschard</p>
             <p>
-              Étudiant en Master Coding &amp; Digital Innovation · IIM, Nanterre
+              Étudiant en Bachelor Web development &amp; innovations · IIM,
+              Nanterre
             </p>
             <p>Développeur web full-stack · PHP, Symfony, Next.js</p>
             <p>
@@ -285,10 +287,11 @@ function runCommand(raw: string): Result {
       return {
         output: (
           <p>
-            Le CV en PDF est en préparation. En attendant :{" "}
-            <Accent>goto parcours</Accent>
+            Ouverture de mon CV… utilisez le bouton{" "}
+            <Accent>Télécharger en PDF</Accent> sur la page.
           </p>
         ),
+        exit: { delay: 700, then: () => navigate("/cv") },
       };
 
     case "goto": {
@@ -350,6 +353,7 @@ function runCommand(raw: string): Result {
 
 export default function Terminal() {
   const reduceMotion = useReducedMotion() ?? false;
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState("");
   const [lines, setLines] = useState<Line[]>(() => [
@@ -441,7 +445,7 @@ export default function Terminal() {
     if (raw.trim()) history.current.push(raw);
     historyIndex.current = history.current.length;
 
-    const result = runCommand(raw);
+    const result = runCommand(raw, (path) => router.push(path));
 
     if (result.clear) {
       setLines([]);

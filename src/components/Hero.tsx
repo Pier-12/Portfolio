@@ -12,7 +12,7 @@ import { RELAUNCH_EVENT } from "@/lib/events";
 
 const telemetry = [
   { label: "Stack", value: "Next.js · Symfony · TS" },
-  { label: "Formation", value: "Master IIM · Nanterre" },
+  { label: "Formation", value: "Bachelor IIM · Nanterre" },
   { label: "Disponible", value: "05.04.2027" },
   { label: "Durée", value: "2 à 4 mois" },
 ];
@@ -98,7 +98,7 @@ export default function Hero() {
               variants={item}
               className="font-mono text-sm text-white/70"
             >
-              Pierre Peschard · étudiant en Master à l&apos;IIM
+              Pierre Peschard · étudiant en Bachelor à l&apos;IIM
             </motion.p>
 
             <h1 className="mt-4 font-display font-bold leading-[0.95] tracking-tight">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { missions } from "@/data/missions";
 import { scrollToSection, setScrollLocked } from "@/lib/scroll";
@@ -36,6 +37,7 @@ function openExternal(url: string) {
 
 export default function CommandPalette() {
   const reduceMotion = useReducedMotion() ?? false;
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
@@ -108,6 +110,14 @@ export default function CommandPalette() {
 
     const contact: Command[] = [
       {
+        id: "cv",
+        group: "Contact",
+        label: "Voir et télécharger mon CV",
+        icon: "▤",
+        keywords: "cv resume curriculum pdf telecharger",
+        run: () => router.push("/cv"),
+      },
+      {
         id: "copy-email",
         group: "Contact",
         label: "Copier mon adresse email",
@@ -156,7 +166,7 @@ export default function CommandPalette() {
     ];
 
     return [...navigation, ...projects, ...contact, ...tools];
-  }, []);
+  }, [router]);
 
   // Filtrage : tous les mots tapés doivent être trouvés
   const filtered = useMemo(() => {

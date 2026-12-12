@@ -23,7 +23,7 @@ export const trajectory: TrajectoryStep[] = [
   {
     period: "Depuis 2025",
     kind: "Formation",
-    title: "Master Coding & Digital Innovation",
+    title: "Bachelor Web development & innovations",
     place: "IIM School of Technology · Nanterre",
     details: [
       "Développement web front-end et back-end",
