@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { useT } from "@/lib/useLang";
 
 const formatter = new Intl.DateTimeFormat("fr-FR", {
   hour: "2-digit",
@@ -18,6 +19,7 @@ const getSnapshot = () => formatter.format(new Date());
 const getServerSnapshot = () => null;
 
 export default function MissionHud() {
+  const t = useT();
   const time = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   return (
@@ -26,7 +28,7 @@ export default function MissionHud() {
       <span className="hidden h-3 w-px bg-white/20 md:inline-block" />
 
       <span className="hidden tabular-nums sm:inline">
-        Paris {time ?? "--:--:--"}
+        {t.hud.city} {time ?? "--:--:--"}
       </span>
       <span className="hidden h-3 w-px bg-white/20 sm:inline-block" />
 
@@ -35,7 +37,7 @@ export default function MissionHud() {
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75 motion-reduce:hidden" />
           <span className="relative inline-flex h-2 w-2 rounded-full bg-green-500" />
         </span>
-        Stage · avril 2027
+        {t.hud.status}
       </span>
     </div>
   );

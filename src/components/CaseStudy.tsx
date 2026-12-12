@@ -4,11 +4,13 @@ import Link from "next/link";
 import { useEffect, type ReactNode } from "react";
 import { motion, useReducedMotion, useScroll, useSpring } from "motion/react";
 import type { Mission } from "@/data/missions";
+import { pick, type L } from "@/lib/lang";
+import { useLang, useT } from "@/lib/useLang";
 import { resetScroll } from "@/lib/scroll";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-type NextMission = { slug: string; number: string; title: string };
+type NextMission = { slug: string; number: string; title: L };
 
 function Reveal({
   children,
@@ -60,6 +62,8 @@ export default function CaseStudy({
   mission: Mission;
   next: NextMission;
 }) {
+  const t = useT();
+  const lang = useLang();
   const reduceMotion = useReducedMotion() ?? false;
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
@@ -70,7 +74,7 @@ export default function CaseStudy({
   }, [mission.slug]);
 
   const { caseStudy } = mission;
-  const isDone = mission.status === "Terminée";
+  const isDone = mission.status === "done";
 
   // Numérotation automatique des sections affichées
   let sectionCount = 0;
@@ -91,14 +95,14 @@ export default function CaseStudy({
             href="/#projets"
             className="font-mono text-xs uppercase tracking-wider text-white/50 transition-colors hover:text-accent"
           >
-            ← Retour aux missions
+            {t.case.back}
           </Link>
 
           {/* En-tête */}
           <Reveal reduceMotion={reduceMotion} className="mt-10">
             <div className="flex flex-wrap items-center gap-3 font-mono text-xs uppercase tracking-wider">
               <span className="text-white/50">
-                Mission {mission.number} · Étude de cas
+                {t.missions.mission} {mission.number} · {t.case.label}
               </span>
               <span
                 className={`flex items-center gap-2 rounded-full border px-3 py-1 ${
@@ -112,13 +116,15 @@ export default function CaseStudy({
                     isDone ? "bg-green-400" : "bg-amber-300"
                   }`}
                 />
-                {mission.status}
+                {t.missions.status[mission.status]}
               </span>
             </div>
             <h1 className="mt-6 text-5xl font-bold leading-[0.95] tracking-tight sm:text-7xl">
-              {mission.title}
+              {pick(mission.title, lang)}
             </h1>
-            <p className="mt-4 text-lg text-white/60">{mission.subtitle}</p>
+            <p className="mt-4 text-lg text-white/60">
+              {pick(mission.subtitle, lang)}
+            </p>
           </Reveal>
 
           {/* Fiche technique */}
@@ -129,19 +135,23 @@ export default function CaseStudy({
           >
             <div className="bg-night/95 p-5">
               <p className="font-mono text-xs uppercase text-white/40">
-                Équipage
+                {t.case.crew}
               </p>
-              <p className="mt-2 text-white">{mission.team}</p>
+              <p className="mt-2 text-white">{pick(mission.team, lang)}</p>
             </div>
             <div className="bg-night/95 p-5">
-              <p className="font-mono text-xs uppercase text-white/40">Stack</p>
+              <p className="font-mono text-xs uppercase text-white/40">
+                {t.case.stack}
+              </p>
               <p className="mt-2 text-white">{mission.stack.join(" · ")}</p>
             </div>
             <div className="bg-night/95 p-5">
               <p className="font-mono text-xs uppercase text-white/40">
-                Statut
+                {t.case.status}
               </p>
-              <p className="mt-2 text-white">{mission.status}</p>
+              <p className="mt-2 text-white">
+                {t.missions.status[mission.status]}
+              </p>
             </div>
           </Reveal>
 
@@ -159,7 +169,7 @@ export default function CaseStudy({
                   rel="noopener noreferrer"
                   className="rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-black transition-transform hover:-translate-y-0.5"
                 >
-                  {link.label} ↗
+                  {pick(link.label, lang)} ↗
                 </a>
               ))}
             </Reveal>
@@ -167,15 +177,17 @@ export default function CaseStudy({
 
           {/* Contexte */}
           <Reveal reduceMotion={reduceMotion} className="mt-24">
-            <SectionTitle number={nextNumber()}>Contexte</SectionTitle>
+            <SectionTitle number={nextNumber()}>{t.case.context}</SectionTitle>
             <p className="mt-6 text-lg leading-relaxed text-white/80">
-              {caseStudy.context}
+              {pick(caseStudy.context, lang)}
             </p>
             <div className="mt-8 border-l-2 border-accent pl-5">
               <p className="font-mono text-xs uppercase tracking-wider text-accent">
-                Objectif
+                {t.case.objective}
               </p>
-              <p className="mt-2 text-white/80">{mission.objective}</p>
+              <p className="mt-2 text-white/80">
+                {pick(mission.objective, lang)}
+              </p>
             </div>
           </Reveal>
 
@@ -184,35 +196,35 @@ export default function CaseStudy({
             <div className="mt-24">
               <Reveal reduceMotion={reduceMotion}>
                 <SectionTitle number={nextNumber()}>
-                  Défis techniques
+                  {t.case.challenges}
                 </SectionTitle>
               </Reveal>
               <div className="mt-8 space-y-6">
                 {caseStudy.challenges.map((challenge, index) => (
                   <Reveal
-                    key={challenge.title}
+                    key={challenge.title.fr}
                     reduceMotion={reduceMotion}
                     delay={index * 0.05}
-                    className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-sm sm:p-8"
+                    className="rounded-2xl border border-white/10 bg-white/3 p-6 backdrop-blur-sm sm:p-8"
                   >
                     <h3 className="text-xl font-bold sm:text-2xl">
-                      {challenge.title}
+                      {pick(challenge.title, lang)}
                     </h3>
                     <div className="mt-6 grid gap-6 md:grid-cols-2">
                       <div>
                         <p className="font-mono text-xs uppercase tracking-wider text-red-300">
-                          Problème
+                          {t.case.problem}
                         </p>
                         <p className="mt-2 leading-relaxed text-white/75">
-                          {challenge.problem}
+                          {pick(challenge.problem, lang)}
                         </p>
                       </div>
                       <div>
                         <p className="font-mono text-xs uppercase tracking-wider text-green-400">
-                          Solution
+                          {t.case.solution}
                         </p>
                         <p className="mt-2 leading-relaxed text-white/75">
-                          {challenge.solution}
+                          {pick(challenge.solution, lang)}
                         </p>
                       </div>
                     </div>
@@ -225,16 +237,16 @@ export default function CaseStudy({
               reduceMotion={reduceMotion}
               className="mt-24 rounded-2xl border border-dashed border-amber-400/30 p-6 font-mono text-sm text-amber-200/80"
             >
-              {
-                "// mission en cours : l'étude de cas complète sera publiée à la fin du projet"
-              }
+              {t.case.ongoing}
             </Reveal>
           )}
 
           {/* Journal de bord */}
           <div className="mt-24">
             <Reveal reduceMotion={reduceMotion}>
-              <SectionTitle number={nextNumber()}>Journal de bord</SectionTitle>
+              <SectionTitle number={nextNumber()}>
+                {t.case.logbook}
+              </SectionTitle>
             </Reveal>
             <Reveal
               reduceMotion={reduceMotion}
@@ -248,7 +260,7 @@ export default function CaseStudy({
                   <li key={log.code} className="border-l border-white/10 pl-4">
                     <p className="text-blue-200">{log.code}</p>
                     <p className="mt-1 font-display text-base leading-snug text-white/65">
-                      {log.detail}
+                      {pick(log.detail, lang)}
                     </p>
                   </li>
                 ))}
@@ -257,13 +269,13 @@ export default function CaseStudy({
           </div>
 
           {/* Ce que j'en retiens */}
-          {caseStudy.learnings.length > 0 && (
+          {pick(caseStudy.learnings, lang).length > 0 && (
             <Reveal reduceMotion={reduceMotion} className="mt-24">
               <SectionTitle number={nextNumber()}>
-                Ce que j&apos;en retiens
+                {t.case.learnings}
               </SectionTitle>
               <ul className="mt-8 space-y-4">
-                {caseStudy.learnings.map((learning) => (
+                {pick(caseStudy.learnings, lang).map((learning) => (
                   <li
                     key={learning}
                     className="flex gap-4 text-lg text-white/80"
@@ -284,15 +296,15 @@ export default function CaseStudy({
             <Reveal reduceMotion={reduceMotion} className="mt-32">
               <Link
                 href={`/projets/${next.slug}`}
-                className="group block rounded-3xl border border-white/10 bg-white/[0.03] p-8 transition-colors hover:border-accent/60 sm:p-10"
+                className="group block rounded-3xl border border-white/10 bg-white/3 p-8 transition-colors hover:border-accent/60 sm:p-10"
               >
                 <p className="font-mono text-xs uppercase tracking-[0.3em] text-white/40">
-                  Mission suivante
+                  {t.case.next}
                 </p>
                 <p className="mt-4 flex items-center justify-between gap-4 text-3xl font-bold tracking-tight sm:text-5xl">
                   <span>
                     <span className="text-white/30">{next.number} · </span>
-                    {next.title}
+                    {pick(next.title, lang)}
                   </span>
                   <span className="text-accent transition-transform group-hover:translate-x-2">
                     →

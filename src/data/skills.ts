@@ -1,16 +1,18 @@
+import type { L } from "@/lib/lang";
+
 export type SkillStar = { label: string; x: number; y: number };
 
 export type SkillGroup = {
-  name: string;
-  tag: string;
+  name: L;
+  tag: L;
   stars: SkillStar[];
   links: [number, number][];
 };
 
 export const skillGroups: SkillGroup[] = [
   {
-    name: "Front-end",
-    tag: "// interfaces",
+    name: { fr: "Front-end", en: "Front-end" },
+    tag: { fr: "// interfaces", en: "// interfaces" },
     stars: [
       { label: "HTML", x: 40, y: 150 },
       { label: "CSS", x: 100, y: 70 },
@@ -26,8 +28,8 @@ export const skillGroups: SkillGroup[] = [
     ],
   },
   {
-    name: "Frameworks",
-    tag: "// architecture",
+    name: { fr: "Frameworks", en: "Frameworks" },
+    tag: { fr: "// architecture", en: "// architecture" },
     stars: [
       { label: "Next.js", x: 45, y: 60 },
       { label: "Nuxt.js", x: 130, y: 150 },
@@ -41,8 +43,8 @@ export const skillGroups: SkillGroup[] = [
     ],
   },
   {
-    name: "Back-end & outils",
-    tag: "// serveur & données",
+    name: { fr: "Back-end & outils", en: "Back-end & tools" },
+    tag: { fr: "// serveur & données", en: "// server & data" },
     stars: [
       { label: "PHP", x: 45, y: 150 },
       { label: "Node.js", x: 105, y: 55 },

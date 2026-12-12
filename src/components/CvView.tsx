@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState, type CSSProperties } from "react";
-import { cv, type CvEntry, type CvText } from "@/data/cv";
+import { cvCommon, cvContent, type CvEntry, type CvText } from "@/data/cv";
+import { useLang, useT } from "@/lib/useLang";
 
 // A4 = 595.2756pt x 841.8898pt = 793.7px x 1122.5px
 const SHEET_W = 793.7;
@@ -152,7 +153,10 @@ function Entries({ items }: { items: (CvEntry | CvText)[] }) {
 export default function CvView() {
   const [photoOk, setPhotoOk] = useState(true);
   const [scale, setScale] = useState(1);
-  const c = cv.contact;
+  const lang = useLang();
+  const t = useT();
+  const cv = cvContent[lang];
+  const c = cvCommon;
 
   useEffect(() => {
     const update = () =>
@@ -174,14 +178,14 @@ export default function CvView() {
           href="/"
           className="text-sm text-white/70 transition hover:text-white"
         >
-          ← Retour au portfolio
+          {t.cvPage.back}
         </Link>
         <button
           type="button"
           onClick={() => window.print()}
           className="rounded-full bg-accent px-5 py-2 text-sm font-semibold text-[#0b0f1a] transition hover:brightness-110"
         >
-          Télécharger en PDF
+          {t.cvPage.download}
         </button>
       </div>
 
@@ -206,15 +210,15 @@ export default function CvView() {
               <div className="cv-photo">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={cv.photo}
-                  alt={cv.name}
+                  src={c.photo}
+                  alt={c.name}
                   onError={() => setPhotoOk(false)}
                 />
               </div>
             )}
 
             <div className="cv-display cv-stitle" style={at(222.7)}>
-              Profil
+              {cv.sections.profile}
             </div>
             <i className="cv-sbar" style={at(244.6)} />
             <p className="cv-profile" style={at(257.2)}>
@@ -222,7 +226,7 @@ export default function CvView() {
             </p>
 
             <div className="cv-display cv-stitle" style={at(372.2)}>
-              Contact
+              {cv.sections.contact}
             </div>
             <i className="cv-sbar" style={at(394.1)} />
             {c.phone && (
@@ -255,7 +259,7 @@ export default function CvView() {
             </div>
             <div className="cv-row" style={{ ...at(525.2), left: "36pt" }}>
               <Icon name="car" />
-              {c.permis}
+              {cv.permis}
             </div>
             <div className="cv-row" style={{ ...at(552.9), left: "36pt" }}>
               <Icon name="pin" />
@@ -263,7 +267,7 @@ export default function CvView() {
             </div>
 
             <div className="cv-display cv-stitle" style={at(582.6)}>
-              Langues
+              {cv.sections.languages}
             </div>
             <i className="cv-sbar" style={at(604.4)} />
             <p className="cv-lang" style={at(632.4)}>
@@ -271,7 +275,7 @@ export default function CvView() {
             </p>
 
             <div className="cv-display cv-stitle" style={at(667.1)}>
-              Compétences
+              {cv.sections.skills}
             </div>
             <i className="cv-sbar" style={at(689)} />
             {cv.skills.map((s, i) => (
@@ -283,14 +287,14 @@ export default function CvView() {
 
             {/* ---------- Colonne droite ---------- */}
             <h1 className="cv-display cv-name" style={at(35.9)}>
-              {cv.name}
+              {c.name}
             </h1>
             <p className="cv-display cv-sub" style={at(76.4)}>
               {cv.title}
             </p>
 
             <h2 className="cv-display cv-h2" style={at(119.1)}>
-              Formation
+              {cv.sections.education}
             </h2>
             <i className="cv-mbar" style={at(138)} />
             <div className="cv-col" style={at(158.3)}>
@@ -298,7 +302,7 @@ export default function CvView() {
             </div>
 
             <h2 className="cv-display cv-h2" style={at(366.7)}>
-              Expériences et projets
+              {cv.sections.experience}
             </h2>
             <i className="cv-mbar" style={at(385.6)} />
             <div className="cv-col" style={at(406.4)}>
@@ -309,8 +313,7 @@ export default function CvView() {
       </div>
 
       <p className="no-print mx-auto mt-4 max-w-[210mm] text-center text-xs text-white/40">
-        Dans la fenêtre d'impression : « Enregistrer au format PDF », marges «
-        Aucune », et décoche « En-têtes et pieds de page ».
+        {t.cvPage.tip}
       </p>
     </main>
   );

@@ -8,6 +8,7 @@ import Background from "@/components/Background";
 import OrbitLogo from "@/components/OrbitLogo";
 import MissionHud from "@/components/MissionHud";
 import ThemeToggle from "@/components/ThemeToggle";
+import LangToggle from "@/components/LangToggle";
 import PaletteTrigger from "@/components/PaletteTrigger";
 import CommandPalette from "@/components/CommandPalette";
 import Terminal from "@/components/Terminal";
@@ -28,7 +29,7 @@ export const metadata: Metadata = {
     "Portfolio de Pierre Peschard, développeur web full-stack. Applications rapides, accessibles et soignées, de Symfony à React.",
 };
 
-// Applique le thème mémorisé avant l'affichage, pour éviter un flash
+// Applique le thème et la langue mémorisés avant l'affichage, pour éviter un flash
 const themeScript = `
 try {
   var saved = localStorage.getItem("theme");
@@ -36,6 +37,9 @@ try {
 } catch (e) {
   document.documentElement.dataset.theme = "dark";
 }
+try {
+  if (localStorage.getItem("lang") === "en") document.documentElement.lang = "en";
+} catch (e) {}
 `;
 
 export default function RootLayout({
@@ -63,10 +67,11 @@ export default function RootLayout({
                 <MissionHud />
                 <Link
                   href="/cv"
-                  className="hidden h-[34px] items-center rounded-xl border border-white/10 bg-black/40 px-3 font-mono text-[11px] uppercase tracking-wider text-white/70 backdrop-blur-md transition-colors hover:border-accent/60 hover:text-white sm:flex"
+                  className="hidden h-8.5 items-center rounded-xl border border-white/10 bg-black/40 px-3 font-mono text-[11px] uppercase tracking-wider text-white/70 backdrop-blur-md transition-colors hover:border-accent/60 hover:text-white sm:flex"
                 >
                   CV
                 </Link>
+                <LangToggle />
                 <ThemeToggle />
                 <PaletteTrigger />
               </div>

@@ -12,6 +12,9 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { missions } from "@/data/missions";
 import { trajectory } from "@/data/trajectory";
+import { pick, type Lang } from "@/lib/lang";
+import { dict, type Dict } from "@/data/dict";
+import { useLang, useT } from "@/lib/useLang";
 import { skillGroups } from "@/data/skills";
 import { scrollToSection, setScrollLocked } from "@/lib/scroll";
 import { OPEN_TERMINAL_EVENT, relaunchCountdown } from "@/lib/events";
@@ -19,12 +22,12 @@ import { OPEN_TERMINAL_EVENT, relaunchCountdown } from "@/lib/events";
 const EMAIL = "pierre.peschard1@gmail.com";
 const GITHUB_URL = "https://github.com/Pier-12";
 
-const SECTIONS = ["accueil", "competences", "projets", "parcours", "contact"];
-
+// Chaque alias (français ou anglais) mène à l'identifiant de la section
 const SECTION_ALIASES: Record<string, string> = {
   accueil: "accueil",
   lancement: "accueil",
   home: "accueil",
+  launch: "accueil",
   competences: "competences",
   skills: "competences",
   constellations: "competences",
@@ -32,37 +35,18 @@ const SECTION_ALIASES: Record<string, string> = {
   projects: "projets",
   missions: "projets",
   parcours: "parcours",
+  journey: "parcours",
   trajectoire: "parcours",
+  trajectory: "parcours",
   contact: "contact",
   transmission: "contact",
 };
 
-const VISIBLE_COMMANDS = [
-  { name: "help", usage: "help", description: "affiche cette aide" },
-  { name: "whoami", usage: "whoami", description: "qui est aux commandes ?" },
-  { name: "skills", usage: "skills", description: "liste mes compétences" },
-  { name: "projects", usage: "projects", description: "liste mes missions" },
-  {
-    name: "parcours",
-    usage: "parcours",
-    description: "affiche ma trajectoire",
-  },
-  { name: "contact", usage: "contact", description: "mes coordonnées" },
-  { name: "cv", usage: "cv", description: "ouvre mon CV (PDF)" },
-  {
-    name: "goto",
-    usage: "goto <section>",
-    description: "aller à une section du site",
-  },
-  { name: "date", usage: "date", description: "date et heure à Paris" },
-  { name: "echo", usage: "echo <texte>", description: "répète le texte" },
-  { name: "clear", usage: "clear", description: "efface l'écran" },
-  { name: "exit", usage: "exit", description: "ferme le terminal" },
-];
-
-const COMMAND_NAMES = VISIBLE_COMMANDS.map((command) => command.name);
-
-type Line = { id: number; kind: "input" | "output"; content: ReactNode };
+type Line = {
+  id: number;
+  kind: "input" | "output" | "welcome";
+  content: ReactNode;
+};
 
 type Result = {
   output?: ReactNode;
@@ -70,17 +54,8 @@ type Result = {
   exit?: { delay: number; then?: () => void };
 };
 
-const dateFormatter = new Intl.DateTimeFormat("fr-FR", {
-  dateStyle: "full",
-  timeStyle: "medium",
-  timeZone: "Europe/Paris",
-});
-
 function normalize(value: string) {
-  return value
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
+  return value.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 }
 
 function Accent({ children }: { children: ReactNode }) {
@@ -96,16 +71,27 @@ function Prompt() {
   );
 }
 
-const WELCOME = (
-  <div className="mb-3">
-    <p className="text-white">Mission Control · terminal v1.0</p>
-    <p className="text-white/50">
-      Tapez <Accent>help</Accent> pour la liste des commandes.
-    </p>
-  </div>
-);
+function Welcome({ t }: { t: Dict }) {
+  return (
+    <div className="mb-3">
+      <p className="text-white">{t.terminal.welcome}</p>
+      <p className="text-white/50">
+        {t.terminal.welcomePre}
+        <Accent>help</Accent>
+        {t.terminal.welcomePost}
+      </p>
+    </div>
+  );
+}
 
-function runCommand(raw: string, navigate: (path: string) => void): Result {
+function runCommand(
+  raw: string,
+  navigate: (path: string) => void,
+  lang: Lang,
+): Result {
+  const t = dict[lang];
+  const tt = t.terminal;
+  const sections = tt.sections.join(", ");
   const input = raw.trim();
   if (!input) return {};
 
@@ -118,8 +104,8 @@ function runCommand(raw: string, navigate: (path: string) => void): Result {
     return {
       output: (
         <p>
-          <span className="text-green-400">Accès autorisé.</span> Excellent
-          choix. Redirection vers le formulaire de contact…
+          <span className="text-green-400">{tt.hireOk}</span>
+          {tt.hireRest}
         </p>
       ),
       exit: { delay: 1200, then: () => scrollToSection("contact") },
@@ -127,27 +113,20 @@ function runCommand(raw: string, navigate: (path: string) => void): Result {
   }
   if (name === "sudo") {
     return {
-      output: (
-        <p className="text-red-300">
-          pierre n&apos;est pas dans le fichier sudoers. Cet incident sera
-          signalé.
-        </p>
-      ),
+      output: <p className="text-red-300">{tt.sudoers}</p>,
     };
   }
   if (full.startsWith("rm -rf")) {
     return {
-      output: (
-        <p className="text-red-300">Bien essayé. Mission annulée… pour vous.</p>
-      ),
+      output: <p className="text-red-300">{tt.rm}</p>,
     };
   }
   if (name === "coffee") {
-    return { output: <p>Erreur 418 : je suis une théière. ☕</p> };
+    return { output: <p>{tt.coffee}</p> };
   }
   if (name === "launch") {
     return {
-      output: <p>Relance de la séquence de lancement… T-3</p>,
+      output: <p>{tt.launch}</p>,
       exit: {
         delay: 700,
         then: () => {
@@ -164,9 +143,9 @@ function runCommand(raw: string, navigate: (path: string) => void): Result {
       return {
         output: (
           <div>
-            <p>Commandes disponibles :</p>
+            <p>{tt.helpTitle}</p>
             <ul className="mt-1">
-              {VISIBLE_COMMANDS.map((command) => (
+              {tt.commands.map((command) => (
                 <li key={command.name} className="flex gap-4">
                   <span className="w-36 shrink-0 text-accent">
                     {command.usage}
@@ -175,10 +154,7 @@ function runCommand(raw: string, navigate: (path: string) => void): Result {
                 </li>
               ))}
             </ul>
-            <p className="mt-2 text-white/40">
-              Astuces : Tab pour compléter, ↑ ↓ pour l&apos;historique.
-              Certaines commandes sont cachées…
-            </p>
+            <p className="mt-2 text-white/40">{tt.helpTips}</p>
           </div>
         ),
       };
@@ -188,14 +164,12 @@ function runCommand(raw: string, navigate: (path: string) => void): Result {
         output: (
           <div>
             <p className="text-white">Pierre Peschard</p>
+            <p>{tt.whoamiStudy}</p>
+            <p>{tt.whoamiRole}</p>
             <p>
-              Étudiant en Bachelor Web development &amp; innovations · IIM,
-              Nanterre
-            </p>
-            <p>Développeur web full-stack · PHP, Symfony, Next.js</p>
-            <p>
-              Statut : <Accent>recherche un stage de 2 à 4 mois</Accent> à
-              partir du 5 avril 2027
+              {tt.statusPre}
+              <Accent>{tt.statusAccent}</Accent>
+              {tt.statusPost}
             </p>
           </div>
         ),
@@ -206,8 +180,8 @@ function runCommand(raw: string, navigate: (path: string) => void): Result {
         output: (
           <div>
             {skillGroups.map((group) => (
-              <p key={group.name}>
-                <Accent>{group.name}</Accent> :{" "}
+              <p key={group.name.fr}>
+                <Accent>{pick(group.name, lang)}</Accent> :{" "}
                 {group.stars.map((star) => star.label).join(", ")}
               </p>
             ))}
@@ -222,33 +196,37 @@ function runCommand(raw: string, navigate: (path: string) => void): Result {
             {missions.map((mission) => (
               <p key={mission.slug}>
                 <span className="text-white/40">{mission.number}</span>{" "}
-                <Accent>{mission.title}</Accent> · {mission.subtitle}{" "}
+                <Accent>{pick(mission.title, lang)}</Accent> ·{" "}
+                {pick(mission.subtitle, lang)}{" "}
                 <span
                   className={
-                    mission.status === "Terminée"
+                    mission.status === "done"
                       ? "text-green-400"
                       : "text-amber-300"
                   }
                 >
-                  [{mission.status}]
+                  [{t.missions.status[mission.status]}]
                 </span>
               </p>
             ))}
             <p className="mt-1 text-white/40">
-              Pour les voir en détail : <Accent>goto projets</Accent>
+              {tt.projectsHintPre}
+              <Accent>{tt.projectsHintCmd}</Accent>
             </p>
           </div>
         ),
       };
 
     case "parcours":
+    case "journey":
       return {
         output: (
           <div>
             {trajectory.map((step) => (
-              <p key={step.title}>
-                <span className="text-white/40">{step.period}</span> ·{" "}
-                <Accent>{step.title}</Accent> · {step.place}
+              <p key={step.title.fr}>
+                <span className="text-white/40">{pick(step.period, lang)}</span>{" "}
+                · <Accent>{pick(step.title, lang)}</Accent> ·{" "}
+                {pick(step.place, lang)}
               </p>
             ))}
           </div>
@@ -260,13 +238,13 @@ function runCommand(raw: string, navigate: (path: string) => void): Result {
         output: (
           <div>
             <p>
-              Email :{" "}
+              {tt.emailLabel}{" "}
               <a href={`mailto:${EMAIL}`} className="text-accent underline">
                 {EMAIL}
               </a>
             </p>
             <p>
-              GitHub :{" "}
+              {tt.githubLabel}{" "}
               <a
                 href={GITHUB_URL}
                 target="_blank"
@@ -277,7 +255,8 @@ function runCommand(raw: string, navigate: (path: string) => void): Result {
               </a>
             </p>
             <p className="mt-1 text-white/40">
-              Ou plus rapide : <Accent>goto contact</Accent>
+              {tt.contactHintPre}
+              <Accent>{tt.contactHintCmd}</Accent>
             </p>
           </div>
         ),
@@ -287,8 +266,9 @@ function runCommand(raw: string, navigate: (path: string) => void): Result {
       return {
         output: (
           <p>
-            Ouverture de mon CV… utilisez le bouton{" "}
-            <Accent>Télécharger en PDF</Accent> sur la page.
+            {tt.cvPre}
+            <Accent>{tt.cvButton}</Accent>
+            {tt.cvPost}
           </p>
         ),
         exit: { delay: 700, then: () => navigate("/cv") },
@@ -299,8 +279,10 @@ function runCommand(raw: string, navigate: (path: string) => void): Result {
         return {
           output: (
             <p>
-              Usage : <Accent>goto &lt;section&gt;</Accent> · sections :{" "}
-              {SECTIONS.join(", ")}
+              {tt.gotoUsagePre}
+              <Accent>{tt.gotoUsageCmd}</Accent>
+              {tt.gotoUsageMid}
+              {sections}
             </p>
           ),
         };
@@ -310,7 +292,7 @@ function runCommand(raw: string, navigate: (path: string) => void): Result {
         return {
           output: (
             <p className="text-red-300">
-              Section inconnue : {args[0]}. Sections : {SECTIONS.join(", ")}
+              {tt.unknownSection(args[0], sections)}
             </p>
           ),
         };
@@ -318,7 +300,8 @@ function runCommand(raw: string, navigate: (path: string) => void): Result {
       return {
         output: (
           <p>
-            Navigation vers <Accent>{target}</Accent>…
+            {tt.navigating}
+            <Accent>{target}</Accent>…
           </p>
         ),
         exit: { delay: 500, then: () => scrollToSection(target) },
@@ -326,7 +309,17 @@ function runCommand(raw: string, navigate: (path: string) => void): Result {
     }
 
     case "date":
-      return { output: <p>{dateFormatter.format(new Date())}</p> };
+      return {
+        output: (
+          <p>
+            {new Intl.DateTimeFormat(t.locale, {
+              dateStyle: "full",
+              timeStyle: "medium",
+              timeZone: "Europe/Paris",
+            }).format(new Date())}
+          </p>
+        ),
+      };
 
     case "echo":
       return { output: <p>{input.slice(rawName.length).trim()}</p> };
@@ -341,10 +334,10 @@ function runCommand(raw: string, navigate: (path: string) => void): Result {
       return {
         output: (
           <p>
-            <span className="text-red-300">
-              commande introuvable : {rawName}
-            </span>
-            . Tapez <Accent>help</Accent> pour la liste des commandes.
+            <span className="text-red-300">{tt.notFound(rawName)}</span>
+            {tt.notFoundPre}
+            <Accent>help</Accent>
+            {tt.notFoundPost}
           </p>
         ),
       };
@@ -354,10 +347,12 @@ function runCommand(raw: string, navigate: (path: string) => void): Result {
 export default function Terminal() {
   const reduceMotion = useReducedMotion() ?? false;
   const router = useRouter();
+  const t = useT();
+  const lang = useLang();
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState("");
   const [lines, setLines] = useState<Line[]>(() => [
-    { id: 0, kind: "output", content: WELCOME },
+    { id: 0, kind: "welcome", content: null },
   ]);
 
   const nextId = useRef(1);
@@ -368,7 +363,7 @@ export default function Terminal() {
   const inputRef = useRef<HTMLInputElement>(null);
   const outputRef = useRef<HTMLDivElement>(null);
 
-  const makeLine = (kind: Line["kind"], content: ReactNode): Line => ({
+  const makeLine = (kind: "input" | "output", content: ReactNode): Line => ({
     id: nextId.current++,
     kind,
     content,
@@ -445,7 +440,7 @@ export default function Terminal() {
     if (raw.trim()) history.current.push(raw);
     historyIndex.current = history.current.length;
 
-    const result = runCommand(raw, (path) => router.push(path));
+    const result = runCommand(raw, (path) => router.push(path), lang);
 
     if (result.clear) {
       setLines([]);
@@ -472,7 +467,8 @@ export default function Terminal() {
     if (parts.length === 1) {
       const start = normalize(parts[0]);
       if (!start) return;
-      const matches = COMMAND_NAMES.filter((name) => name.startsWith(start));
+      const commandNames = t.terminal.commands.map((command) => command.name);
+      const matches = commandNames.filter((name) => name.startsWith(start));
       if (matches.length === 1) {
         const needsArgument = matches[0] === "goto" || matches[0] === "echo";
         setValue(matches[0] + (needsArgument ? " " : ""));
@@ -485,7 +481,9 @@ export default function Terminal() {
     // Complète la section après « goto »
     if (normalize(parts[0]) === "goto" && parts.length === 2) {
       const start = normalize(parts[1]);
-      const matches = SECTIONS.filter((section) => section.startsWith(start));
+      const matches = t.terminal.sections.filter((section) =>
+        section.startsWith(start),
+      );
       if (matches.length === 1) {
         setValue(`goto ${matches[0]}`);
       } else if (matches.length > 1) {
@@ -537,7 +535,7 @@ export default function Terminal() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-[105] bg-black/40"
+            className="fixed inset-0 z-105 bg-black/40"
             onClick={hide}
             aria-hidden
           />
@@ -552,17 +550,17 @@ export default function Terminal() {
             exit={reduceMotion ? { opacity: 0 } : { y: "-100%" }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             onClick={() => inputRef.current?.focus()}
-            className="fixed inset-x-0 top-0 z-[110] flex h-[65vh] flex-col border-b border-accent/30 bg-[#05050b]/95 font-mono text-sm shadow-[0_20px_60px_rgba(0,0,0,0.6)] backdrop-blur-md"
+            className="fixed inset-x-0 top-0 z-110 flex h-[65vh] flex-col border-b border-accent/30 bg-[#05050b]/95 font-mono text-sm shadow-[0_20px_60px_rgba(0,0,0,0.6)] backdrop-blur-md"
           >
             {/* Barre de titre */}
             <div className="flex items-center justify-between border-b border-white/10 px-5 py-3 text-xs text-white/50">
-              <span>pierre@mission-control · terminal</span>
+              <span>{t.terminal.title}</span>
               <div className="flex items-center gap-4">
-                <span className="hidden sm:inline">² ou Échap pour fermer</span>
+                <span className="hidden sm:inline">{t.terminal.closeHint}</span>
                 <button
                   type="button"
                   onClick={hide}
-                  aria-label="Fermer le terminal"
+                  aria-label={t.terminal.closeAria}
                   className="rounded px-2 py-0.5 text-white/60 transition-colors hover:bg-white/10 hover:text-white"
                 >
                   ✕
@@ -578,8 +576,10 @@ export default function Terminal() {
             >
               <div aria-live="polite">
                 {lines.map((line) => (
-                  <div key={line.id} className="mb-1 break-words">
-                    {line.kind === "input" ? (
+                  <div key={line.id} className="mb-1 warp-break-words">
+                    {line.kind === "welcome" ? (
+                      <Welcome t={t} />
+                    ) : line.kind === "input" ? (
                       <p className="flex gap-2">
                         <Prompt />
                         <span className="text-white">{line.content}</span>
@@ -602,7 +602,7 @@ export default function Terminal() {
                   spellCheck={false}
                   autoComplete="off"
                   autoCapitalize="off"
-                  aria-label="Commande"
+                  aria-label={t.terminal.cmdAria}
                   className="flex-1 bg-transparent text-white caret-accent outline-none"
                 />
               </label>

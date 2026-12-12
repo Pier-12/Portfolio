@@ -2,10 +2,13 @@
 
 import { motion, useReducedMotion, type Variants } from "motion/react";
 import { skillGroups, type SkillGroup } from "@/data/skills";
+import { pick } from "@/lib/lang";
+import { useLang, useT } from "@/lib/useLang";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
 export default function Skills() {
+  const t = useT();
   const reduceMotion = useReducedMotion() ?? false;
 
   return (
@@ -18,21 +21,18 @@ export default function Skills() {
           transition={{ duration: 0.7, ease }}
         >
           <p className="font-mono text-xs uppercase tracking-[0.3em] text-accent">
-            02 — Constellations
+            {t.skills.kicker}
           </p>
           <h2 className="mt-4 text-4xl font-bold tracking-tight sm:text-6xl">
-            Mes compétences
+            {t.skills.title}
           </h2>
-          <p className="mt-4 max-w-xl text-white/70">
-            Chaque constellation regroupe des technologies que j&apos;utilise
-            ensemble, de l&apos;interface jusqu&apos;au serveur.
-          </p>
+          <p className="mt-4 max-w-xl text-white/70">{t.skills.lead}</p>
         </motion.div>
 
         <div className="mt-16 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {skillGroups.map((group, index) => (
             <ConstellationCard
-              key={group.name}
+              key={group.name.fr}
               group={group}
               index={index}
               reduceMotion={reduceMotion}
@@ -53,7 +53,10 @@ function ConstellationCard({
   index: number;
   reduceMotion: boolean;
 }) {
-  const { name, tag, stars, links } = group;
+  const lang = useLang();
+  const name = pick(group.name, lang);
+  const tag = pick(group.tag, lang);
+  const { stars, links } = group;
 
   // Les étoiles apparaissent une par une
   const starVariants: Variants = {
@@ -84,7 +87,7 @@ function ConstellationCard({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.3 }}
       transition={{ duration: 0.7, delay: index * 0.1, ease }}
-      className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-sm"
+      className="rounded-2xl border border-white/10 bg-white/3 p-6 backdrop-blur-sm"
     >
       <p className="font-mono text-xs text-white/40">{tag}</p>
       <h3 className="mt-2 text-2xl font-bold">{name}</h3>

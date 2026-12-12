@@ -9,13 +9,11 @@ import {
   useTransform,
   type MotionValue,
 } from "motion/react";
+import { useLang, useT } from "@/lib/useLang";
 
 const EMAIL = "pierre.peschard1@gmail.com";
 const GITHUB_URL = "https://github.com/Pier-12";
 const ease = [0.22, 1, 0.36, 1] as const;
-
-const SIGNAL_TEXT =
-  "Votre prochaine mission a besoin d'un développeur motivé ? Envoyons le signal.";
 
 type Status = "idle" | "sending" | "sent" | "error";
 
@@ -27,6 +25,8 @@ const getCurrentYear = () => new Date().getFullYear();
 const getServerYear = () => null;
 
 export default function Contact() {
+  const t = useT();
+  const lang = useLang();
   const reduceMotion = useReducedMotion() ?? false;
   const [status, setStatus] = useState<Status>("idle");
   const [errorMessage, setErrorMessage] = useState("");
@@ -53,17 +53,16 @@ export default function Contact() {
       const result = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        throw new Error(result.error ?? "Le message n'a pas pu être envoyé.");
+        // Les messages du serveur sont en français : on les affiche seulement en français
+        throw new Error(
+          lang === "fr" && result.error ? result.error : t.contact.error,
+        );
       }
 
       form.reset();
       setStatus("sent");
     } catch (error) {
-      setErrorMessage(
-        error instanceof Error
-          ? error.message
-          : "Le message n'a pas pu être envoyé.",
-      );
+      setErrorMessage(error instanceof Error ? error.message : t.contact.error);
       setStatus("error");
     }
   }
@@ -83,10 +82,10 @@ export default function Contact() {
           transition={{ duration: 0.7, ease }}
           className="font-mono text-xs uppercase tracking-[0.3em] text-accent"
         >
-          05 — Transmission
+          {t.contact.kicker}
         </motion.p>
 
-        <ScrollRevealText text={SIGNAL_TEXT} reduceMotion={reduceMotion} />
+        <ScrollRevealText text={t.contact.signal} reduceMotion={reduceMotion} />
 
         <div className="mt-20 grid gap-12 lg:grid-cols-[1fr_1.3fr]">
           {/* Canaux directs */}
@@ -97,12 +96,9 @@ export default function Contact() {
             transition={{ duration: 0.7, ease }}
           >
             <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
-              Me contacter
+              {t.contact.title}
             </h2>
-            <p className="mt-4 max-w-md text-white/70">
-              Je recherche un stage en développement web de 2 à 4 mois à partir
-              du 5 avril 2027. Écrivez-moi via le formulaire ou directement.
-            </p>
+            <p className="mt-4 max-w-md text-white/70">{t.contact.lead}</p>
 
             <ul className="mt-10 space-y-4 font-mono text-sm">
               <li>
@@ -112,7 +108,7 @@ export default function Contact() {
                 >
                   <span>
                     <span className="block text-xs uppercase text-white/40">
-                      Email
+                      {t.contact.email}
                     </span>
                     <span className="mt-1 block break-all text-white">
                       {EMAIL}
@@ -132,7 +128,7 @@ export default function Contact() {
                 >
                   <span>
                     <span className="block text-xs uppercase text-white/40">
-                      GitHub
+                      {t.contact.github}
                     </span>
                     <span className="mt-1 block text-white">
                       github.com/Pier-12
@@ -162,22 +158,24 @@ export default function Contact() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.5, ease }}
-                  className="flex min-h-[380px] flex-col items-start justify-center font-mono"
+                  className="flex min-h-95 flex-col items-start justify-center font-mono"
                   role="status"
                 >
                   <p className="text-sm text-white/40">
-                    $ transmission --status
+                    {t.contact.sentPrompt}
                   </p>
-                  <p className="mt-4 text-2xl text-green-400">✓ Signal reçu</p>
+                  <p className="mt-4 text-2xl text-green-400">
+                    {t.contact.sentTitle}
+                  </p>
                   <p className="mt-4 font-display text-white/70">
-                    Merci pour votre message ! Je vous réponds au plus vite.
+                    {t.contact.sentText}
                   </p>
                   <button
                     type="button"
                     onClick={() => setStatus("idle")}
                     className="mt-8 rounded-full border border-white/20 px-5 py-2.5 font-display text-sm text-white transition-colors hover:bg-white/10"
                   >
-                    Envoyer un autre message
+                    {t.contact.again}
                   </button>
                 </motion.div>
               ) : (
@@ -190,13 +188,14 @@ export default function Contact() {
                   noValidate
                 >
                   <p className="font-mono text-sm text-white/40">
-                    <span className="text-accent">$</span> nouveau-message
+                    <span className="text-accent">$</span>{" "}
+                    {t.contact.formPrompt}
                   </p>
 
                   <div className="grid gap-6 sm:grid-cols-2">
                     <div>
                       <label htmlFor="contact-name" className={labelClass}>
-                        {"> nom"}
+                        {t.contact.name}
                       </label>
                       <input
                         id="contact-name"
@@ -204,13 +203,13 @@ export default function Contact() {
                         type="text"
                         required
                         autoComplete="name"
-                        placeholder="Votre nom"
+                        placeholder={t.contact.namePh}
                         className={inputClass}
                       />
                     </div>
                     <div>
                       <label htmlFor="contact-email" className={labelClass}>
-                        {"> email"}
+                        {t.contact.mail}
                       </label>
                       <input
                         id="contact-email"
@@ -218,7 +217,7 @@ export default function Contact() {
                         type="email"
                         required
                         autoComplete="email"
-                        placeholder="vous@entreprise.fr"
+                        placeholder={t.contact.mailPh}
                         className={inputClass}
                       />
                     </div>
@@ -226,14 +225,14 @@ export default function Contact() {
 
                   <div>
                     <label htmlFor="contact-message" className={labelClass}>
-                      {"> message"}
+                      {t.contact.message}
                     </label>
                     <textarea
                       id="contact-message"
                       name="message"
                       required
                       rows={6}
-                      placeholder="Parlez-moi de votre projet ou de votre offre de stage…"
+                      placeholder={t.contact.messagePh}
                       className={`${inputClass} resize-none`}
                     />
                   </div>
@@ -241,7 +240,7 @@ export default function Contact() {
                   {/* Champ piège anti-spam, invisible pour les humains */}
                   <div className="hidden" aria-hidden="true">
                     <label>
-                      Site web
+                      {t.contact.honeypot}
                       <input
                         name="website"
                         type="text"
@@ -262,9 +261,7 @@ export default function Contact() {
                     disabled={status === "sending"}
                     className="w-full rounded-full bg-accent px-6 py-3.5 font-medium text-black transition-all hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-60 disabled:hover:translate-y-0"
                   >
-                    {status === "sending"
-                      ? "Transmission en cours…"
-                      : "Envoyer le signal →"}
+                    {status === "sending" ? t.contact.sending : t.contact.send}
                   </button>
                 </motion.form>
               )}
@@ -274,7 +271,7 @@ export default function Contact() {
 
         <footer className="mt-32 flex flex-col gap-2 border-t border-white/10 pt-8 font-mono text-xs text-white/40 sm:flex-row sm:justify-between">
           <p>© {year ?? 2026} Pierre Peschard</p>
-          <p>Construit avec Next.js, Tailwind et Motion</p>
+          <p>{t.contact.footer}</p>
         </footer>
       </div>
     </section>

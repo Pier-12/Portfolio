@@ -4,13 +4,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { missions } from "@/data/missions";
+import { pick } from "@/lib/lang";
+import { useLang, useT } from "@/lib/useLang";
 import { scrollToSection, setScrollLocked } from "@/lib/scroll";
 import { OPEN_PALETTE_EVENT, openTerminal } from "@/lib/events";
 
 const EMAIL = "pierre.peschard1@gmail.com";
 const GITHUB_URL = "https://github.com/Pier-12";
 
-type CommandGroup = "Navigation" | "Projets" | "Contact" | "Outils";
+type CommandGroup = "navigation" | "projects" | "contact" | "tools";
 
 type Command = {
   id: string;
@@ -25,10 +27,7 @@ type Command = {
 };
 
 function normalize(value: string) {
-  return value
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
+  return value.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 }
 
 function openExternal(url: string) {
@@ -38,6 +37,8 @@ function openExternal(url: string) {
 export default function CommandPalette() {
   const reduceMotion = useReducedMotion() ?? false;
   const router = useRouter();
+  const t = useT();
+  const lang = useLang();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
@@ -47,41 +48,38 @@ export default function CommandPalette() {
   const previousFocus = useRef<HTMLElement | null>(null);
 
   const commands = useMemo<Command[]>(() => {
+    // Les mots-clés contiennent les deux langues : la recherche marche dans les deux
     const navigation: Command[] = [
       {
         id: "accueil",
-        label: "Lancement",
         hint: "01",
-        keywords: "accueil home debut haut",
+        keywords: "accueil home debut haut launch lancement",
       },
       {
         id: "competences",
-        label: "Compétences",
         hint: "02",
-        keywords: "skills constellations technos stack",
+        keywords: "competences skills constellations technos stack",
       },
       {
         id: "projets",
-        label: "Missions",
         hint: "03",
-        keywords: "projets work realisations",
+        keywords: "projets projects missions work realisations",
       },
       {
         id: "parcours",
-        label: "Parcours",
         hint: "04",
-        keywords: "trajectoire experience formation stage",
+        keywords:
+          "parcours journey trajectoire trajectory experience formation education stage internship",
       },
       {
         id: "contact",
-        label: "Contact",
         hint: "05",
-        keywords: "transmission message email formulaire",
+        keywords: "contact transmission message email formulaire form",
       },
     ].map((section) => ({
       id: `nav-${section.id}`,
-      group: "Navigation" as const,
-      label: `Aller à : ${section.label}`,
+      group: "navigation" as const,
+      label: `${t.palette.goTo}${t.palette.nav[section.id]}`,
       icon: "#",
       hint: section.hint,
       keywords: section.keywords,
@@ -91,19 +89,19 @@ export default function CommandPalette() {
     const projects: Command[] = missions.flatMap((mission) => [
       {
         id: `project-${mission.slug}`,
-        group: "Projets" as const,
-        label: `Mission ${mission.number} · ${mission.title}`,
+        group: "projects" as const,
+        label: `${t.palette.mission} ${mission.number} · ${pick(mission.title, lang)}`,
         icon: "◆",
-        hint: mission.status,
-        keywords: `${mission.subtitle} ${mission.stack.join(" ")} projet`,
+        hint: t.missions.status[mission.status],
+        keywords: `${mission.subtitle.fr} ${mission.subtitle.en} ${mission.stack.join(" ")} projet project`,
         run: () => scrollToSection("projets"),
       },
       ...mission.links.map((link) => ({
         id: `link-${mission.slug}-${link.href}`,
-        group: "Projets" as const,
-        label: `${link.label} : ${mission.title}`,
+        group: "projects" as const,
+        label: `${pick(link.label, lang)} : ${pick(mission.title, lang)}`,
         icon: "↗",
-        keywords: `${mission.title} code source depot lien`,
+        keywords: `${mission.title.fr} ${mission.title.en} code source source code depot repository lien link`,
         run: () => openExternal(link.href),
       })),
     ]);
@@ -111,44 +109,44 @@ export default function CommandPalette() {
     const contact: Command[] = [
       {
         id: "cv",
-        group: "Contact",
-        label: "Voir et télécharger mon CV",
+        group: "contact",
+        label: t.palette.cv,
         icon: "▤",
-        keywords: "cv resume curriculum pdf telecharger",
+        keywords: "cv resume curriculum pdf telecharger download",
         run: () => router.push("/cv"),
       },
       {
         id: "copy-email",
-        group: "Contact",
-        label: "Copier mon adresse email",
+        group: "contact",
+        label: t.palette.copyEmail,
         icon: "⧉",
-        keywords: "mail clipboard presse-papier",
+        keywords: "mail clipboard presse-papier copy",
         feedback: true,
         run: async () => {
           try {
             await navigator.clipboard.writeText(EMAIL);
-            return "✓ Email copié dans le presse-papier";
+            return t.palette.emailCopied;
           } catch {
-            return `Copie impossible : ${EMAIL}`;
+            return t.palette.copyFailed(EMAIL);
           }
         },
       },
       {
         id: "write-email",
-        group: "Contact",
-        label: "M'écrire un email",
+        group: "contact",
+        label: t.palette.writeEmail,
         icon: "@",
-        keywords: "mail mailto envoyer",
+        keywords: "mail mailto envoyer send write ecrire",
         run: () => {
           window.location.href = `mailto:${EMAIL}`;
         },
       },
       {
         id: "github",
-        group: "Contact",
-        label: "Voir mon GitHub",
+        group: "contact",
+        label: t.palette.github,
         icon: "↗",
-        keywords: "code profil pier-12",
+        keywords: "code profil profile pier-12",
         run: () => openExternal(GITHUB_URL),
       },
     ];
@@ -156,17 +154,17 @@ export default function CommandPalette() {
     const tools: Command[] = [
       {
         id: "terminal",
-        group: "Outils",
-        label: "Ouvrir le terminal",
+        group: "tools",
+        label: t.palette.terminal,
         icon: ">_",
         hint: "²",
-        keywords: "console shell commandes cli",
+        keywords: "console shell commandes commands cli",
         run: () => openTerminal(),
       },
     ];
 
     return [...navigation, ...projects, ...contact, ...tools];
-  }, [router]);
+  }, [router, t, lang]);
 
   // Filtrage : tous les mots tapés doivent être trouvés
   const filtered = useMemo(() => {
@@ -174,11 +172,11 @@ export default function CommandPalette() {
     if (tokens.length === 0) return commands;
     return commands.filter((command) => {
       const haystack = normalize(
-        `${command.label} ${command.keywords} ${command.group}`,
+        `${command.label} ${command.keywords} ${t.palette.groups[command.group]}`,
       );
       return tokens.every((token) => haystack.includes(token));
     });
-  }, [commands, query]);
+  }, [commands, query, t]);
 
   const safeIndex = Math.min(activeIndex, Math.max(filtered.length - 1, 0));
   const activeCommand = filtered[safeIndex];
@@ -273,7 +271,7 @@ export default function CommandPalette() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.15 }}
-          className="fixed inset-0 z-[100] flex items-start justify-center bg-black/60 px-4 pt-[15vh] backdrop-blur-sm"
+          className="fixed inset-0 z-100 flex items-start justify-center bg-black/60 px-4 pt-[15vh] backdrop-blur-sm"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) hide();
           }}
@@ -281,7 +279,7 @@ export default function CommandPalette() {
           <motion.div
             role="dialog"
             aria-modal="true"
-            aria-label="Palette de commandes"
+            aria-label={t.palette.aria}
             initial={reduceMotion ? false : { opacity: 0, y: -12, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.98 }}
@@ -307,12 +305,12 @@ export default function CommandPalette() {
                 aria-activedescendant={
                   activeCommand ? `command-${activeCommand.id}` : undefined
                 }
-                aria-label="Rechercher une commande"
-                placeholder="Tapez une commande ou cherchez…"
+                aria-label={t.palette.search}
+                placeholder={t.palette.placeholder}
                 className="flex-1 bg-transparent font-mono text-sm text-white outline-none placeholder:text-white/30"
               />
               <kbd className="rounded border border-white/20 px-1.5 py-0.5 font-mono text-[10px] text-white/50">
-                Échap
+                {t.palette.esc}
               </kbd>
             </div>
 
@@ -325,7 +323,7 @@ export default function CommandPalette() {
             >
               {filtered.length === 0 && (
                 <li className="px-3 py-8 text-center font-mono text-sm text-white/40">
-                  Aucune commande trouvée pour « {query} »
+                  {t.palette.none(query)}
                 </li>
               )}
 
@@ -338,7 +336,7 @@ export default function CommandPalette() {
                   <li key={command.id} role="presentation">
                     {showGroup && (
                       <p className="px-3 pb-1 pt-3 font-mono text-[10px] uppercase tracking-[0.2em] text-white/30">
-                        {command.group}
+                        {t.palette.groups[command.group]}
                       </p>
                     )}
                     <div
@@ -380,8 +378,8 @@ export default function CommandPalette() {
                 <span className="text-green-400">{feedback}</span>
               ) : (
                 <>
-                  <span>↑↓ naviguer · ↵ ouvrir</span>
-                  <span>Ctrl K pour fermer</span>
+                  <span>{t.palette.help}</span>
+                  <span>{t.palette.close}</span>
                 </>
               )}
             </div>

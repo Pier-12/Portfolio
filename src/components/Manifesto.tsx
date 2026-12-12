@@ -7,19 +7,18 @@ import {
   useScroll,
   useTransform,
 } from "motion/react";
+import { useT } from "@/lib/useLang";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
 // Amplitude du déplacement, en % de la largeur : plus petit = plus calme
 const RANGE = 18;
 
-const INTRO =
-  "J'aime comprendre un besoin avant d'écrire la première ligne de code. J'ai travaillé en binôme sur une application Symfony, en groupe de trois sur la refonte d'un site WordPress, et lors de mon stage chez SMS Management, le code que j'ai testé a été utilisé par les équipes de l'entreprise.";
-
 const lineClass =
   "block w-full text-center font-bold leading-[0.9] tracking-tight will-change-transform [font-size:clamp(3rem,13vw,11rem)]";
 
 export default function Manifesto() {
+  const t = useT();
   const reduceMotion = useReducedMotion() ?? false;
   const ref = useRef<HTMLDivElement>(null);
 
@@ -52,12 +51,12 @@ export default function Manifesto() {
         transition={{ duration: 0.7, ease }}
         className="mx-auto max-w-3xl text-center text-lg leading-relaxed text-white/75 sm:text-xl"
       >
-        {INTRO}
+        {t.manifesto.intro}
       </motion.p>
 
       <div ref={ref} className="mt-24 space-y-2 sm:mt-32">
         <motion.span style={{ x: toRight }} className={lineClass}>
-          Développeur
+          {t.manifesto.words[0]}
         </motion.span>
 
         <span
@@ -68,14 +67,14 @@ export default function Manifesto() {
             backgroundImage: "none",
           }}
         >
-          Web
+          {t.manifesto.words[1]}
         </span>
 
         <motion.span
           style={{ x: toLeft }}
           className={`${lineClass} text-gradient`}
         >
-          Full-Stack
+          {t.manifesto.words[2]}
         </motion.span>
       </div>
     </section>

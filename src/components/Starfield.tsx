@@ -161,10 +161,10 @@ export default function Starfield() {
 
       if (!reduceMotion) {
         // Une étoile filante toutes les 8 à 15 secondes
-        if (!nextMeteorAt) nextMeteorAt = time + random(4000, 8000);
+        if (!nextMeteorAt) nextMeteorAt = time + random(2000, 4000);
         if (time >= nextMeteorAt) {
           meteors.push(createMeteor());
-          nextMeteorAt = time + random(8000, 15000);
+          nextMeteorAt = time + random(4000, 7000);
         }
         drawMeteors(dt);
       }

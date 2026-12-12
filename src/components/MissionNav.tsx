@@ -2,16 +2,18 @@
 
 import { useEffect, useState } from "react";
 import { motion, useScroll, useSpring } from "motion/react";
+import { useT } from "@/lib/useLang";
 
 const steps = [
-  { id: "accueil", num: "01", label: "Lancement" },
-  { id: "competences", num: "02", label: "Constellations" },
-  { id: "projets", num: "03", label: "Missions" },
-  { id: "parcours", num: "04", label: "Trajectoire" },
-  { id: "contact", num: "05", label: "Transmission" },
+  { id: "accueil", num: "01" },
+  { id: "competences", num: "02" },
+  { id: "projets", num: "03" },
+  { id: "parcours", num: "04" },
+  { id: "contact", num: "05" },
 ];
 
 export default function MissionNav() {
+  const t = useT();
   const [active, setActive] = useState("accueil");
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
@@ -36,14 +38,14 @@ export default function MissionNav() {
   }, []);
 
   return (
-    <nav aria-label="Navigation de la mission">
+    <nav aria-label={t.nav.aria}>
       {/* Ordinateur : ligne de progression verticale */}
       <div className="fixed right-8 top-1/2 z-50 hidden -translate-y-1/2 lg:block">
         <div className="relative">
-          <span className="absolute bottom-2 right-[5px] top-2 w-px bg-white/10" />
+          <span className="absolute bottom-2 right-1.25 top-2 w-px bg-white/10" />
           <motion.span
             style={{ scaleY: progress }}
-            className="absolute bottom-2 right-[5px] top-2 w-px origin-top bg-accent"
+            className="absolute bottom-2 right-1.25 top-2 w-px origin-top bg-accent"
           />
 
           <ul className="relative flex flex-col gap-8">
@@ -63,10 +65,10 @@ export default function MissionNav() {
                           : "text-white/60 opacity-0 group-hover:opacity-100"
                       }`}
                     >
-                      {step.num} · {step.label}
+                      {step.num} · {t.nav.steps[step.id]}
                     </span>
                     <span
-                      className={`h-[11px] w-[11px] rounded-full border transition-colors duration-300 ${
+                      className={`h-2.75 w-2.75 rounded-full border transition-colors duration-300 ${
                         isActive
                           ? "border-accent bg-accent shadow-[0_0_12px_#facc15]"
                           : "border-white/40 bg-night"
@@ -89,7 +91,7 @@ export default function MissionNav() {
               <li key={step.id}>
                 <a
                   href={`#${step.id}`}
-                  aria-label={step.label}
+                  aria-label={t.nav.steps[step.id]}
                   aria-current={isActive ? "true" : undefined}
                   className={`block rounded-full px-3 py-1.5 font-mono text-xs transition-colors ${
                     isActive ? "bg-accent text-black" : "text-white/70"

@@ -11,14 +11,15 @@ export function generateStaticParams() {
   return missions.map((mission) => ({ slug: mission.slug }));
 }
 
+// Les métadonnées sont générées au build : elles restent en français
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const mission = missions.find((item) => item.slug === slug);
   if (!mission) return {};
 
   return {
-    title: `${mission.title} — Étude de cas · Pierre Peschard`,
-    description: mission.objective,
+    title: `${mission.title.fr} — Étude de cas · Pierre Peschard`,
+    description: mission.objective.fr,
   };
 }
 

@@ -10,6 +10,8 @@ import {
   type MotionValue,
 } from "motion/react";
 import { missions, type Mission } from "@/data/missions";
+import { pick } from "@/lib/lang";
+import { useLang, useT } from "@/lib/useLang";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -31,6 +33,7 @@ function useIsDesktop() {
 }
 
 export default function Missions() {
+  const t = useT();
   const reduceMotion = useReducedMotion() ?? false;
   const isDesktop = useIsDesktop();
   const stackRef = useRef<HTMLDivElement>(null);
@@ -50,15 +53,12 @@ export default function Missions() {
           transition={{ duration: 0.7, ease }}
         >
           <p className="font-mono text-xs uppercase tracking-[0.3em] text-accent">
-            03 — Missions
+            {t.missions.kicker}
           </p>
           <h2 className="mt-4 text-4xl font-bold tracking-tight sm:text-6xl">
-            Mes projets
+            {t.missions.title}
           </h2>
-          <p className="mt-4 max-w-xl text-white/70">
-            Chaque mission raconte un projet : l&apos;objectif, l&apos;équipe,
-            la stack et le journal de bord de ce qui a été construit.
-          </p>
+          <p className="mt-4 max-w-xl text-white/70">{t.missions.lead}</p>
         </motion.div>
 
         <div ref={stackRef} className="relative mt-16">
@@ -102,7 +102,9 @@ function MissionCard({
     [1, stacked ? targetScale : 1],
   );
 
-  const isDone = mission.status === "Terminée";
+  const t = useT();
+  const lang = useLang();
+  const isDone = mission.status === "done";
 
   return (
     <div
@@ -120,7 +122,9 @@ function MissionCard({
         {/* Colonne gauche : la mission */}
         <div className="flex flex-col">
           <div className="flex flex-wrap items-center gap-3 font-mono text-xs uppercase tracking-wider">
-            <span className="text-white/50">Mission {mission.number}</span>
+            <span className="text-white/50">
+              {t.missions.mission} {mission.number}
+            </span>
             <span
               className={`flex items-center gap-2 rounded-full border px-3 py-1 ${
                 isDone
@@ -133,30 +137,35 @@ function MissionCard({
                   isDone ? "bg-green-400" : "bg-amber-300"
                 }`}
               />
-              {mission.status}
+              {t.missions.status[mission.status]}
             </span>
           </div>
 
           <h3 className="mt-6 text-3xl font-bold tracking-tight sm:text-5xl">
-            {mission.title}
+            {pick(mission.title, lang)}
           </h3>
-          <p className="mt-2 text-white/60">{mission.subtitle}</p>
+          <p className="mt-2 text-white/60">{pick(mission.subtitle, lang)}</p>
 
           <div className="mt-8">
             <p className="font-mono text-xs uppercase tracking-wider text-accent">
-              Objectif
+              {t.missions.objective}
             </p>
-            <p className="mt-2 text-white/80">{mission.objective}</p>
+            <p className="mt-2 text-white/80">
+              {pick(mission.objective, lang)}
+            </p>
           </div>
 
           <div className="mt-6">
             <p className="font-mono text-xs uppercase tracking-wider text-accent">
-              Équipage
+              {t.missions.crew}
             </p>
-            <p className="mt-2 text-white/80">{mission.team}</p>
+            <p className="mt-2 text-white/80">{pick(mission.team, lang)}</p>
           </div>
 
-          <ul className="mt-8 flex flex-wrap gap-2" aria-label="Technologies">
+          <ul
+            className="mt-8 flex flex-wrap gap-2"
+            aria-label={t.missions.techAria}
+          >
             {mission.stack.map((tech) => (
               <li
                 key={tech}
@@ -172,7 +181,7 @@ function MissionCard({
               href={`/projets/${mission.slug}`}
               className="rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-black transition-transform hover:-translate-y-0.5"
             >
-              Lire l&apos;étude de cas →
+              {t.missions.readCase}
             </Link>
             {mission.links.map((link) => (
               <a
@@ -182,7 +191,7 @@ function MissionCard({
                 rel="noopener noreferrer"
                 className="rounded-full border border-white/20 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-white/10"
               >
-                {link.label} ↗
+                {pick(link.label, lang)} ↗
               </a>
             ))}
           </div>
@@ -198,7 +207,7 @@ function MissionCard({
               <li key={log.code} className="border-l border-white/10 pl-3">
                 <p className="text-blue-200">{log.code}</p>
                 <p className="mt-1 font-display text-sm leading-snug text-white/60">
-                  {log.detail}
+                  {pick(log.detail, lang)}
                 </p>
               </li>
             ))}
