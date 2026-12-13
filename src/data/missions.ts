@@ -34,8 +34,252 @@ export type Mission = {
 
 export const missions: Mission[] = [
   {
-    slug: "billetterie-symfony",
+    slug: "project-tracker",
     number: "01",
+    title: { fr: "Project Tracker", en: "Project Tracker" },
+    subtitle: {
+      fr: "Suivi de projets et de tâches",
+      en: "Project and task tracking",
+    },
+    status: "done",
+    team: { fr: "Projet personnel", en: "Personal project" },
+    objective: {
+      fr: "Construire une application de suivi de projets complète, avec une API Symfony, une interface Next.js et des droits d'accès propres à chaque projet.",
+      en: "Build a complete project tracking application, with a Symfony API, a Next.js interface and access rights specific to each project.",
+    },
+    stack: [
+      "Symfony",
+      "API Platform",
+      "MySQL",
+      "Next.js",
+      "TypeScript",
+      "Tailwind",
+    ],
+    logTitle: "cat README.md",
+    logs: [
+      {
+        code: "auth",
+        detail: {
+          fr: "Inscription et connexion avec JWT et refresh token renouvelé automatiquement",
+          en: "Sign-up and login with JWT and automatically renewed refresh token",
+        },
+      },
+      {
+        code: "board",
+        detail: {
+          fr: "Tableau de tâches animé en trois colonnes, avec priorités, échéances et retards signalés",
+          en: "Animated three-column task board, with priorities, due dates and overdue flags",
+        },
+      },
+      {
+        code: "droits",
+        detail: {
+          fr: "Voter Symfony et extension Doctrine : chacun ne voit que ses projets",
+          en: "Symfony voter and Doctrine extension: users only see their own projects",
+        },
+      },
+      {
+        code: "dashboard",
+        detail: {
+          fr: "Compteurs, graphiques par statut et par projet, tâches en retard",
+          en: "Counters, charts by status and by project, overdue tasks",
+        },
+      },
+      {
+        code: "tests",
+        detail: {
+          fr: "21 tests PHPUnit rejoués à chaque push avec GitHub Actions",
+          en: "21 PHPUnit tests run on every push with GitHub Actions",
+        },
+      },
+    ],
+    links: [
+      {
+        label: { fr: "Voir sur GitHub", en: "View on GitHub" },
+        href: "https://github.com/Pier-12/project-tracker",
+      },
+    ],
+    caseStudy: {
+      context: {
+        fr: "Application de suivi de projets et de tâches, réunissant dans le même dépôt une API Symfony et une interface Next.js : authentification, droits par projet, tableau de tâches et tableau de bord.",
+        en: "A project and task tracking application, with a Symfony API and a Next.js interface in the same repository: authentication, per-project rights, task board and dashboard.",
+      },
+      challenges: [
+        {
+          title: {
+            fr: "Protéger le token de connexion",
+            en: "Protecting the login token",
+          },
+          problem: {
+            fr: "Un JWT accessible au JavaScript de la page peut être volé par un script malveillant.",
+            en: "A JWT readable by the page's JavaScript can be stolen by a malicious script.",
+          },
+          solution: {
+            fr: "Le JWT est stocké dans un cookie httpOnly et seul le serveur Next.js appelle l'API Symfony. Le proxy Next renouvelle le token quand il expire.",
+            en: "The JWT is stored in an httpOnly cookie and only the Next.js server calls the Symfony API. The Next proxy renews the token when it expires.",
+          },
+        },
+        {
+          title: {
+            fr: "Appliquer les droits côté serveur",
+            en: "Enforcing rights on the server",
+          },
+          problem: {
+            fr: "Masquer un bouton dans l'interface ne suffit pas à protéger les projets des autres utilisateurs.",
+            en: "Hiding a button in the interface is not enough to protect other users' projects.",
+          },
+          solution: {
+            fr: "Un voter Symfony contrôle chaque action (propriétaire, membre ou admin) et une extension Doctrine filtre les listes. Les tests couvrent ces cas.",
+            en: "A Symfony voter checks every action (owner, member or admin) and a Doctrine extension filters the lists. Tests cover these cases.",
+          },
+        },
+        {
+          title: {
+            fr: "Une interface qui réagit tout de suite",
+            en: "An interface that reacts instantly",
+          },
+          problem: {
+            fr: "Attendre la réponse du serveur à chaque déplacement de tâche rend le tableau lent à utiliser.",
+            en: "Waiting for the server on every task move makes the board slow to use.",
+          },
+          solution: {
+            fr: "Mises à jour optimistes : la carte bouge immédiatement et revient à sa place avec un message si le serveur refuse.",
+            en: "Optimistic updates: the card moves immediately and goes back with a message if the server rejects the change.",
+          },
+        },
+      ],
+      learnings: {
+        fr: [
+          "Relier une API Symfony à une interface Next.js",
+          "Gérer des droits d'accès par utilisateur et les tester",
+          "Mettre en place une intégration continue avec GitHub Actions",
+        ],
+        en: [
+          "Connecting a Symfony API to a Next.js interface",
+          "Managing per-user access rights and testing them",
+          "Setting up continuous integration with GitHub Actions",
+        ],
+      },
+    },
+  },
+  {
+    slug: "live-vote",
+    number: "02",
+    title: { fr: "Live Vote", en: "Live Vote" },
+    subtitle: {
+      fr: "Votes et sondages en temps réel",
+      en: "Real-time voting and polls",
+    },
+    status: "ongoing",
+    team: { fr: "Projet personnel", en: "Personal project" },
+    objective: {
+      fr: "Permettre à un animateur de poser des questions en direct et d'afficher les réponses au fur et à mesure, sans que les participants aient à créer un compte.",
+      en: "Let a host ask live questions and display answers as they come in, without participants needing an account.",
+    },
+    stack: ["Symfony", "Next.js", "Node.js", "Socket.IO", "Tailwind"],
+    logTitle: "tree Live-vote/",
+    logs: [
+      {
+        code: "api/",
+        detail: {
+          fr: "API Symfony : comptes, sessions et questions",
+          en: "Symfony API: accounts, sessions and questions",
+        },
+      },
+      {
+        code: "web/",
+        detail: {
+          fr: "Interface Next.js de l'animateur : préparation des questions et pilotage en direct",
+          en: "Next.js host interface: preparing questions and running the session live",
+        },
+      },
+      {
+        code: "realtime/",
+        detail: {
+          fr: "Serveur Node.js et Socket.IO, avec la page des participants",
+          en: "Node.js and Socket.IO server, with the participant page",
+        },
+      },
+      {
+        code: "questions",
+        detail: {
+          fr: "QCM, sondage, nuage de mots et question ouverte",
+          en: "Multiple choice, poll, word cloud and open question",
+        },
+      },
+    ],
+    links: [
+      {
+        label: { fr: "Voir sur GitHub", en: "View on GitHub" },
+        href: "https://github.com/Pier-12/Live-vote",
+      },
+    ],
+    caseStudy: {
+      context: {
+        fr: "Application de vote en direct en trois parties : une API Symfony, une interface Next.js pour l'animateur et un serveur temps réel Node.js. Les participants rejoignent une session avec un code à 6 caractères.",
+        en: "A live voting application in three parts: a Symfony API, a Next.js host interface and a Node.js real-time server. Participants join a session with a 6-character code.",
+      },
+      challenges: [
+        {
+          title: {
+            fr: "Réserver les commandes à l'animateur",
+            en: "Restricting controls to the host",
+          },
+          problem: {
+            fr: "Animateur et participants se connectent au même serveur temps réel, mais seul l'animateur doit pouvoir ouvrir ou fermer un vote.",
+            en: "Host and participants connect to the same real-time server, but only the host may open or close a vote.",
+          },
+          solution: {
+            fr: "Le serveur Node vérifie le JWT de l'animateur auprès de Symfony et s'assure que la session lui appartient.",
+            en: "The Node server checks the host's JWT with Symfony and makes sure the session belongs to them.",
+          },
+        },
+        {
+          title: {
+            fr: "Encaisser beaucoup de réponses à la fois",
+            en: "Handling many answers at once",
+          },
+          problem: {
+            fr: "Rediffuser les résultats à chaque vote multiplie les messages quand tout le monde répond en même temps.",
+            en: "Rebroadcasting results on every vote multiplies messages when everyone answers at once.",
+          },
+          solution: {
+            fr: "La diffusion des résultats est limitée à environ 5 envois par seconde et par session.",
+            en: "Result broadcasts are limited to about 5 per second per session.",
+          },
+        },
+        {
+          title: {
+            fr: "Filtrer les réponses",
+            en: "Filtering answers",
+          },
+          problem: {
+            fr: "Un participant peut envoyer un choix inexistant, un texte trop long ou répondre deux fois.",
+            en: "A participant can send a non-existent choice, a text that is too long, or answer twice.",
+          },
+          solution: {
+            fr: "Chaque réponse est validée par le serveur selon le type de question, avec une seule réponse par identifiant de participant.",
+            en: "The server validates each answer according to the question type, with one answer per participant identifier.",
+          },
+        },
+      ],
+      learnings: {
+        fr: [
+          "Construire une fonctionnalité temps réel avec Socket.IO",
+          "Faire communiquer trois services : Symfony, Node.js et Next.js",
+          "Prochaine étape : enregistrer les résultats dans MySQL",
+        ],
+        en: [
+          "Building a real-time feature with Socket.IO",
+          "Making three services communicate: Symfony, Node.js and Next.js",
+          "Next step: saving results to MySQL",
+        ],
+      },
+    },
+  },
+  {
+    slug: "billetterie-symfony",
+    number: "03",
     title: { fr: "Billetterie Symfony", en: "Symfony Ticketing" },
     subtitle: {
       fr: "Application de réservation d'événements",
@@ -174,7 +418,7 @@ export const missions: Mission[] = [
   },
   {
     slug: "pas-a-pas-l-enfant",
-    number: "02",
+    number: "04",
     title: { fr: "Pas à pas l'enfant", en: "Pas à pas l'enfant" },
     subtitle: {
       fr: "Refonte du site d'une association",
@@ -265,7 +509,7 @@ export const missions: Mission[] = [
   },
   {
     slug: "mission-control",
-    number: "03",
+    number: "05",
     title: { fr: "Mission Control", en: "Mission Control" },
     subtitle: { fr: "Ce portfolio", en: "This portfolio" },
     status: "ongoing",

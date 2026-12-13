@@ -77,7 +77,7 @@ export default function ThemeToggle() {
       onClick={toggle}
       aria-label={isLight ? t.header.themeToDark : t.header.themeToLight}
       title={isLight ? t.header.themeTitleDark : t.header.themeTitleLight}
-      className="flex h-[34px] w-[34px] items-center justify-center rounded-xl border border-white/10 bg-black/40 text-white/70 backdrop-blur-md transition-colors hover:border-accent/60 hover:text-white"
+      className="flex h-8.5 w-8.5 items-center justify-center rounded-xl border border-white/10 bg-black/40 text-white/70 backdrop-blur-md transition-colors hover:border-accent/60 hover:text-white"
     >
       {isLight ? (
         // Lune

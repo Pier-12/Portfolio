@@ -104,7 +104,7 @@ export default function Contact() {
               <li>
                 <a
                   href={`mailto:${EMAIL}`}
-                  className="group flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/[0.03] px-5 py-4 transition-colors hover:border-accent/60"
+                  className="group flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/3 px-5 py-4 transition-colors hover:border-accent/60"
                 >
                   <span>
                     <span className="block text-xs uppercase text-white/40">
@@ -124,7 +124,7 @@ export default function Contact() {
                   href={GITHUB_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/[0.03] px-5 py-4 transition-colors hover:border-accent/60"
+                  className="group flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/3 px-5 py-4 transition-colors hover:border-accent/60"
                 >
                   <span>
                     <span className="block text-xs uppercase text-white/40">
